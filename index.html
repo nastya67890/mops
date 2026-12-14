@@ -1,1 +1,552 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐶 Мой мопс</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(160deg, #fef3e2 0%, #f7d9b6 100%);
+    color: #4a3423;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+
+  h1 {
+    font-size: 2rem;
+    margin-bottom: 6px;
+    color: #6b4226;
+    text-shadow: 0 2px 0 rgba(255,255,255,0.6);
+  }
+  .subtitle { color: #8b6b4a; margin-bottom: 20px; font-size: 0.95rem; }
+
+  .game {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    justify-content: center;
+    max-width: 900px;
+    width: 100%;
+  }
+
+  /* === Сцена с мопсом === */
+  .stage {
+    background: linear-gradient(180deg, #fff8ee 0%, #f3dcc0 100%);
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(107,66,38,0.15);
+    flex: 1 1 360px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    min-height: 360px;
+  }
+
+  .weather {
+    position: absolute;
+    top: 12px; left: 16px;
+    font-size: 1.5rem;
+    opacity: 0.7;
+  }
+
+  .mop {
+    font-size: 9rem;
+    line-height: 1;
+    margin-top: 30px;
+    transition: transform 0.3s;
+    cursor: pointer;
+    user-select: none;
+    filter: drop-shadow(0 8px 6px rgba(0,0,0,0.15));
+  }
+  .mop:hover { transform: scale(1.05) rotate(-3deg); }
+  .mop.sleeping { transform: rotate(8deg) scale(0.95); }
+  .mop.happy    { animation: bounce 0.6s ease; }
+  .mop.dirty    { filter: sepia(0.5) brightness(0.85) drop-shadow(0 8px 6px rgba(0,0,0,0.15)); }
+  .mop.sad      { filter: grayscale(0.4) drop-shadow(0 8px 6px rgba(0,0,0,0.15)); }
+
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50%     { transform: translateY(-18px) rotate(6deg); }
+  }
+
+  .speech {
+    margin-top: 14px;
+    background: #fff;
+    border: 2px solid #e6c9a8;
+    border-radius: 16px;
+    padding: 8px 16px;
+    font-size: 0.95rem;
+    color: #6b4226;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    max-width: 260px;
+    transition: opacity 0.3s;
+  }
+
+  .stage-btns {
+    margin-top: 14px;
+    display: flex;
+    gap: 10px;
+  }
+  .stage-btns button {
+    background: #fff;
+    border: 2px solid #e6c9a8;
+    border-radius: 12px;
+    padding: 6px 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: #6b4226;
+    transition: background 0.2s;
+  }
+  .stage-btns button:hover { background: #fdf0dd; }
+
+  /* === Панель ухода === */
+  .panel {
+    background: #fff;
+    border-radius: 24px;
+    padding: 22px;
+    box-shadow: 0 8px 24px rgba(107,66,38,0.15);
+    flex: 1 1 340px;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stat-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #6b4226;
+  }
+  .bar {
+    height: 16px;
+    background: #f0e0cc;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.4s, background 0.4s;
+  }
+  .bar-fill.green  { background: linear-gradient(90deg,#7ed957,#4caf50); }
+  .bar-fill.orange { background: linear-gradient(90deg,#ffb347,#ff9800); }
+  .bar-fill.red    { background: linear-gradient(90deg,#ff6b6b,#e53935); }
+
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .actions button {
+    padding: 12px;
+    border: none;
+    border-radius: 14px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: #4a3423;
+    transition: transform 0.12s, box-shadow 0.12s;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.1);
+  }
+  .actions button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.1); }
+  .actions button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-feed  { background: #ffd88a; }
+  .btn-water { background: #a8d8ff; }
+  .btn-play  { background: #c7f0a3; }
+  .btn-wash  { background: #ffc1e3; }
+  .btn-pet   { background: #ffe0b2; }
+  .btn-sleep { background: #d1c4e9; }
+
+  .reset {
+    margin-top: 8px;
+    background: transparent;
+    border: 1px dashed #c9a882;
+    color: #a07a52;
+    border-radius: 12px;
+    padding: 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .reset:hover { background: #fdf6ee; }
+
+  .age {
+    text-align: center;
+    font-size: 0.85rem;
+    color: #8b6b4a;
+  }
+
+  @media (max-width: 640px) {
+    .mop { font-size: 7rem; }
+    h1 { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+
+<h1>🐶 Мой мопс</h1>
+<p class="subtitle">Ухаживай за питомцем — он ответит тебе любовью!</p>
+
+<div class="game">
+  <!-- Сцена -->
+  <div class="stage">
+    <div class="weather" id="weather">☀️</div>
+    <div class="mop" id="mop" title="Нажми, чтобы погладить">🐶</div>
+    <div class="speech" id="speech">Привет! Я твой мопс 🐾</div>
+    <div class="stage-btns">
+      <button id="petBtn">🤚 Погладить</button>
+      <button id="soundBtn">🔊 Звук: вкл</button>
+    </div>
+  </div>
+
+  <!-- Панель -->
+  <div class="panel">
+    <div class="stat">
+      <div class="stat-header"><span>🍖 Голод</span><span id="hungerVal">100</span></div>
+      <div class="bar"><div class="bar-fill green" id="hungerBar"></div></div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-header"><span>💧 Жажда</span><span id="thirstVal">100</span></div>
+      <div class="bar"><div class="bar-fill green" id="thirstBar"></div></div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-header"><span>🎾 Настроение</span><span id="funVal">100</span></div>
+      <div class="bar"><div class="bar-fill green" id="funBar"></div></div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-header"><span>🛁 Чистота</span><span id="cleanVal">100</span></div>
+      <div class="bar"><div class="bar-fill green" id="cleanBar"></div></div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-header"><span>⚡ Энергия</span><span id="energyVal">100</span></div>
+      <div class="bar"><div class="bar-fill green" id="energyBar"></div></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-feed"  id="feedBtn">🍖 Покормить</button>
+      <button class="btn-water" id="waterBtn">💧 Напоить</button>
+      <button class="btn-play"  id="playBtn">🎾 Поиграть</button>
+      <button class="btn-wash"  id="washBtn">🛁 Помыть</button>
+      <button class="btn-pet"   id="petBtn2">🤚 Погладить</button>
+      <button class="btn-sleep" id="sleepBtn">😴 Спать</button>
+    </div>
+
+    <div class="age" id="age">Возраст: 0 дней</div>
+    <button class="reset" id="resetBtn">🔄 Начать заново</button>
+  </div>
+</div>
+
+<script>
+// === Состояние ===
+const DEFAULT = {
+  hunger: 100, thirst: 100, fun: 100,
+  clean: 100, energy: 100,
+  day: 0, totalDays: 0,
+  sleeping: false,
+  lastTick: Date.now()
+};
+
+let state = load() || { ...DEFAULT };
+
+// === DOM ===
+const mopEl     = document.getElementById('mop');
+const speechEl  = document.getElementById('speech');
+const weatherEl = document.getElementById('weather');
+
+const bars = {
+  hunger: { val: 'hungerVal', bar: 'hungerBar' },
+  thirst: { val: 'thirstVal', bar: 'thirstBar' },
+  fun:    { val: 'funVal',    bar: 'funBar' },
+  clean:  { val: 'cleanVal',  bar: 'cleanBar' },
+  energy: { val: 'energyVal', bar: 'energyBar' }
+};
+
+let soundOn = true;
+let sleepTimer = null;
+
+// === Звук (простой синтезатор) ===
+const audioCtx = window.AudioContext ? new (window.AudioContext || window.webkitAudioContext)() : null;
+
+function beep(freq = 440, dur = 0.15, type = 'sine') {
+  if (!soundOn || !audioCtx) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + dur);
+}
+
+function bark() {
+  beep(280, 0.12, 'square');
+  setTimeout(() => beep(220, 0.15, 'square'), 130);
+}
+
+// === Сохранение ===
+function save() {
+  localStorage.setItem('mopSave', JSON.stringify(state));
+}
+function load() {
+  try {
+    const raw = localStorage.getItem('mopSave');
+    if (!raw) return null;
+    const s = JSON.parse(raw);
+    // Догоняем пропущенное время
+    const elapsed = Date.now() - s.lastTick;
+    applyDecay(elapsed / 1000);
+    return s;
+  } catch { return null; }
+}
+
+// === Логика ===
+function clamp(v) { return Math.max(0, Math.min(100, v)); }
+
+function applyDecay(seconds) {
+  // 1 единица в минуту для голода/жажды, помедленнее для остальных
+  const perMin = {
+    hunger: 1.2,
+    thirst: 1.6,
+    fun:    0.9,
+    clean:  0.6,
+    energy: 0.8
+  };
+  const mins = seconds / 60;
+  for (const k in perMin) {
+    state[k] = clamp(state[k] - perMin[k] * mins);
+  }
+}
+
+function tick() {
+  if (state.sleeping) return;
+  const now = Date.now();
+  const dt = (now - state.lastTick) / 1000;
+  state.lastTick = now;
+  applyDecay(dt);
+  // Каждые ~5 минут реального времени = 1 игровой день
+  state.day += dt;
+  if (state.day >= 300) {
+    state.day = 0;
+    state.totalDays++;
+    updateAge();
+  }
+  updateUI();
+  save();
+}
+
+function change(stat, amount) {
+  state[stat] = clamp(state[stat] + amount);
+  updateUI();
+  save();
+}
+
+// === UI ===
+function colorFor(v) {
+  if (v > 60) return 'green';
+  if (v > 30) return 'orange';
+  return 'red';
+}
+
+function updateUI() {
+  for (const key in bars) {
+    const v = Math.round(state[key]);
+    document.getElementById(bars[key].val).textContent = v;
+    const bar = document.getElementById(bars[key].bar);
+    bar.style.width = v + '%';
+    bar.className = 'bar-fill ' + colorFor(v);
+  }
+  updateMood();
+  updateAge();
+}
+
+function updateMood() {
+  const { hunger, thirst, fun, clean, energy } = state;
+  const avg = (hunger + thirst + fun + clean + energy) / 5;
+
+  mopEl.classList.remove('sleeping','dirty','sad');
+
+  if (state.sleeping) {
+    mopEl.classList.add('sleeping');
+    mopEl.textContent = '😴';
+    return;
+  }
+
+  if (clean < 30) mopEl.classList.add('dirty');
+  if (avg < 35)   mopEl.classList.add('sad');
+
+  if (avg > 75)      mopEl.textContent = '🐶';
+  else if (avg > 45) mopEl.textContent = '🐕';
+  else               mopEl.textContent = '🐩';
+
+  // Погода по настроению
+  weatherEl.textContent = avg > 70 ? '☀️' : avg > 40 ? '⛅' : '🌧️';
+}
+
+function updateAge() {
+  const days = state.totalDays;
+  let ageStr;
+  if (days < 1) ageStr = 'щенок';
+  else if (days < 7) ageStr = days + ' дн.';
+  else if (days < 30) ageStr = Math.floor(days / 7) + ' нед.';
+  else ageStr = Math.floor(days / 30) + ' мес.';
+  document.getElementById('age').textContent = 'Возраст: ' + ageStr + ' (дней: ' + days + ')';
+}
+
+function say(text, ms = 2500) {
+  speechEl.textContent = text;
+  speechEl.style.opacity = '1';
+  clearTimeout(say._t);
+  say._t = setTimeout(() => { speechEl.style.opacity = '0.7'; }, ms);
+}
+
+function happyJump() {
+  mopEl.classList.add('happy');
+  setTimeout(() => mopEl.classList.remove('happy'), 600);
+}
+
+// === Действия ===
+function feed() {
+  if (state.sleeping) return say('Тс-с... я сплю 😴');
+  if (state.hunger > 95) return say('Я наелся! 🥰');
+  change('hunger', 25);
+  change('fun', 5);
+  beep(520, 0.1);
+  say('Ням-ням! 🍖');
+  happyJump();
+}
+
+function water() {
+  if (state.sleeping) return say('Тс-с... я сплю 😴');
+  if (state.thirst > 95) return say('Я не хочу пить 💧');
+  change('thirst', 30);
+  beep(660, 0.1);
+  say('Буль-буль! 💧');
+  happyJump();
+}
+
+function play() {
+  if (state.sleeping) return say('Тс-с... я сплю 😴');
+  if (state.energy < 15) return say('Я слишком устал 😪');
+  if (state.fun > 95) return say('Мне и так весело! 🎾');
+  change('fun', 25);
+  change('energy', -15);
+  change('hunger', -8);
+  change('thirst', -8);
+  change('clean', -10);
+  bark();
+  say('Гав-гав! 🎾');
+  happyJump();
+}
+
+function wash() {
+  if (state.sleeping) return say('Тс-с... я сплю 😴');
+  if (state.clean > 95) return say('Я и так чистый! 🛁');
+  change('clean', 40);
+  change('fun', 5);
+  change('energy', -5);
+  beep(880, 0.08); setTimeout(() => beep(990, 0.08), 90);
+  say('Блеск! 🛁✨');
+  happyJump();
+}
+
+function pet() {
+  if (state.sleeping) return say('Мур-р... 😴');
+  change('fun', 10);
+  beep(440, 0.08);
+  say('Хвостик виляет! 🐾');
+  happyJump();
+}
+
+function sleep() {
+  if (state.sleeping) {
+    state.sleeping = false;
+    clearInterval(sleepTimer);
+    say('Я проснулся! ☀️');
+    updateUI();
+    save();
+    return;
+  }
+  state.sleeping = true;
+  say('Спокойной ночи... 😴');
+  updateUI();
+
+  let progress = 0;
+  sleepTimer = setInterval(() => {
+    progress += 5;
+    state.energy = clamp(state.energy + 4);
+    state.hunger = clamp(state.hunger - 0.5);
+    state.thirst = clamp(state.thirst - 0.5);
+    updateUI();
+    if (progress >= 100 || state.energy >= 100) {
+      clearInterval(sleepTimer);
+      state.sleeping = false;
+      say('Выспался! ☀️');
+      updateUI();
+      save();
+    }
+  }, 400);
+}
+
+function reset() {
+  if (!confirm('Начать заново? Весь прогресс потеряется.')) return;
+  state = { ...DEFAULT, lastTick: Date.now() };
+  clearInterval(sleepTimer);
+  save();
+  updateUI();
+  say('Привет! Я твой новый мопс 🐾');
+}
+
+// === Слушатели ===
+document.getElementById('feedBtn').onclick  = feed;
+document.getElementById('waterBtn').onclick = water;
+document.getElementById('playBtn').onclick  = play;
+document.getElementById('washBtn').onclick  = wash;
+document.getElementById('petBtn2').onclick  = pet;
+document.getElementById('petBtn').onclick   = pet;
+document.getElementById('sleepBtn').onclick = sleep;
+document.getElementById('resetBtn').onclick = reset;
+
+mopEl.onclick = pet;
+
+document.getElementById('soundBtn').onclick = function() {
+  soundOn = !soundOn;
+  this.textContent = soundOn ? '🔊 Звук: вкл' : '🔇 Звук: выкл';
+  if (soundOn) beep(440, 0.1);
+};
+
+// === Старт ===
+state.lastTick = Date.now();
+updateUI();
+say('Привет! Я твой мопс 🐾');
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
